@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>მათემატიკური პაზლი — მე-4 კლასი</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --green:#1b4332; --green2:#2d6a4f; --amber:#d97706; --cream:#faf8f5; --ink:#1e293b; }
+    * { box-sizing:border-box; font-family:"Noto Sans Georgian",sans-serif }
+    body { margin:0; background:var(--cream); color:var(--ink); }
+    header { height:74px; background:#fff; border-bottom:1px solid #e7e5e4; display:flex; align-items:center; justify-content:space-between; padding:12px 24px; position:sticky; top:0; z:10 }
+    h1 { margin:0; font-size:20px }
+    header p { margin:3px 0 0; color:#64748b; font-size:12px }
+    .brand { display:flex; align-items:center; gap:12px }
+    .brandmark { width:44px; height:44px; border-radius:12px; background:var(--green); color:white; display:grid; place-items:center; font-size:24px }
+    .controls { display:flex; gap:8px; align-items:center }
+    .pill, button { border:0; border-radius:11px; cursor:pointer }
+    .pill { background:#ecfdf5; color:var(--green); border:1px solid #a7f3d0; padding:9px 12px; font-weight:800 }
+    button { background:#f5f5f4; color:var(--ink); padding:10px 13px; font-weight:700 }
+    main { max-width:1180px; margin:auto; display:grid; grid-template-columns:340px 1fr; gap:20px; padding:22px }
+    .panel { background:white; border:1px solid #e7e5e4; border-radius:18px; box-shadow:0 2px 8px #0000000a }
+    .panel-title { padding:14px 16px; border-bottom:1px solid #f5f5f4; font-weight:800 }
+    #tasks { max-height:510px; overflow:auto; padding:10px }
+    .task { display:flex; gap:10px; padding:12px; margin-bottom:7px; border:1px solid #e7e5e4; border-radius:12px; cursor:pointer }
+    .task.selected { background:#fffbeb; border-color:var(--amber); box-shadow:0 0 0 2px #fde68a }
+    .task.done { background:#ecfdf5; border-color:#a7f3d0; color:#64748b }
+    .num { width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:8px; background:#f5f5f4; font-weight:800 }
+    .task.done .num { background:var(--green2); color:white }
+    .right { display:flex; flex-direction:column; gap:10px }
+    .board-wrap { padding:16px }
+    .board-head { display:flex; justify-content:space-between; margin:0 2px 10px; font-size:13px; color:#475569 }
+    #board { width:min(520px,100%); aspect-ratio:1; margin:auto; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:6px; padding:8px; background:#f5f5f4; border:2px dashed #d6d3d1; border-radius:14px }
+    .slot { position:relative; perspective:800px; cursor:pointer }
+    .card { position:absolute; inset:0; border-radius:9px; transition:transform .55s; transform-style:preserve-3d }
+    .slot.solved .card { transform:rotateY(180deg) }
+    .face { position:absolute; inset:0; border-radius:9px; backface-visibility:hidden; display:grid; place-items:center }
+    .front { background:white; border:2px solid #d6d3d1; font-size:24px; font-weight:800 }
+    .slot.selected .front { border-color:var(--amber); background:#fffbeb }
+    .back { transform:rotateY(180deg); background-color:#dce8d2; background-image:linear-gradient(135deg,#dce8d2,#b8cba8); border:1px solid #94a3b8 }
+    .back svg { width:100%; height:100%; border-radius:9px }
+    .tray-wrap { padding:14px 16px }
+    #tray { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px }
+    .answer { min-height:54px; border:2px solid #fdba74; background:#fff7ed; border-radius:11px; display:grid; place-items:center; font-weight:800; cursor:pointer }
+    .answer.selected { background:var(--green); color:white; border-color:var(--green); transform:scale(1.03) }
+    #victory { display:none; background:var(--green); color:white; text-align:center; padding:12px; font-weight:800 }
+    #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(20px); background:#1e293b; color:white; border-radius:11px; padding:10px 15px; opacity:0; transition:.25s }
+    #toast.show { opacity:1; transform:translateX(-50%) }
+    @media (max-width:800px) {
+      header { height:auto; align-items:flex-start }
+      header p { display:none }
+      h1 { font-size:15px }
+      main { grid-template-columns:1fr; padding:12px }
+      #tasks { max-height:250px }
+      #tray { grid-template-columns:repeat(3,1fr) }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="brandmark">▧</div><div><h1>მათემატიკური პაზლი — მე-4 კლასი</h1><p>ამოხსენი ამოცანა და მიუძებნე სწორი პასუხი</p></div></div>
+    <div class="controls"><div class="pill">აწყობილია: <span id="progress">0 / 9</span></div><button id="reset">არევა</button></div>
+  </header>
+  <div id="victory">🎉 ყოჩაღ! პაზლი სრულად აიწყო!</div>
+  <main>
+    <section class="panel"><div class="panel-title">ამოცანების პირობები</div><div id="tasks"></div></section>
+    <section class="right">
+      <div class="panel board-wrap">
+        <div class="board-head"><strong>პაზლის დაფა</strong><span>3 × 3</span></div>
+        <div id="board"></div>
+      </div>
+      <div class="panel tray-wrap"><strong>პასუხების ბარათები</strong><div id="tray"></div></div>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <script>
+    const tasks = [
+      {q:"რას უდრის 24-ისა და 5-ის ნამრავლი?",a:"120"},
+      {q:"კვადრატის გვერდი 9 სმ-ია. იპოვე პერიმეტრი.",a:"36 სმ"},
+      {q:"გამოთვალე: 450 − 175",a:"275"},
+      {q:"რამდენი წუთია 2 საათსა და 15 წუთში?",a:"135 წთ"},
+      {q:"იპოვე უცნობი შესაკრები: x + 68 = 150",a:"82"},
+      {q:"7 ყუთში სულ 56 ფანქარია. რამდენია 1 ყუთში?",a:"8"},
+      {q:"მართკუთხედის ფართობი: სიგრძე 12 სმ, სიგანე 5 სმ.",a:"60 სმ²"},
+      {q:"გამოთვალე: 1000 ÷ 25",a:"40"},
+      {q:"იპოვე უდიდესი ორნიშნა და უმცირესი სამნიშნა რიცხვების ჯამი.",a:"199"}
+    ];
+    let solved=new Set(), selected=null, highlighted=null;
+    const shuffle=a=>[...a].sort(()=>Math.random()-0.5);
+    let tray=shuffle(tasks.map((t,i)=>({i,a:t.a})));
+
+    function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+    function render(){
+      document.getElementById("progress").textContent=`${solved.size} / ${tasks.length}`;
+      const tasksEl=document.getElementById("tasks"); tasksEl.innerHTML="";
+      tasks.forEach((t,i)=>{
+        const el=document.createElement("div");
+        el.className="task"+(solved.has(i)?" done":highlighted===i?" selected":"");
+        el.innerHTML=`<div class="num">${solved.has(i)?"✓":"№"+(i+1)}</div><div>${esc(t.q)}${solved.has(i)?`<div style="font-size:12px;color:#2d6a4f;margin-top:5px">პასუხი: ${esc(t.a)}</div>`:""}</div>`;
+        el.onclick=()=>{if(solved.has(i))return; highlighted=i; if(selected!==null) place(i,selected); else render()};
+        tasksEl.appendChild(el);
+      });
+      const board=document.getElementById("board"); board.innerHTML="";
+      tasks.forEach((t,i)=>{
+        const slot=document.createElement("div");
+        slot.className="slot"+(solved.has(i)?" solved":highlighted===i?" selected":"");
+        const cx=i%3, cy=Math.floor(i/3);
+        const svg=`<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="300" fill="#dce8d2"/><rect x="${cx*100}" y="${cy*100}" width="100" height="100" fill="#2d6a4f" opacity=".12"/><circle cx="150" cy="150" r="76" fill="#fef3c7"/><path d="M150 60v180M60 150h180" stroke="#d97706" stroke-width="18"/><text x="150" y="170" text-anchor="middle" fill="#1b4332" font-size="42" font-weight="800">${i+1}</text></svg>`;
+        slot.innerHTML=`<div class="card"><div class="face front">№${i+1}</div><div class="face back">${svg}</div></div>`;
+        slot.onclick=()=>{if(solved.has(i))return; highlighted=i; if(selected!==null)place(i,selected);else render()};
+        board.appendChild(slot);
+      });
+      const trayEl=document.getElementById("tray"); trayEl.innerHTML="";
+      tray.filter(x=>!solved.has(x.i)).forEach(x=>{
+        const el=document.createElement("div");
+        el.className="answer"+(selected===x.i?" selected":""); el.textContent=x.a;
+        el.onclick=()=>{selected=selected===x.i?null:x.i;render()};
+        trayEl.appendChild(el);
+      });
+    }
+    function place(slotIndex, answerIndex){
+      if(tasks[slotIndex].a.trim().toLower()==tasks[answerIndex].a.trim().toLower()){
+        solved.add(slotIndex); selected=null; highlighted=null; render();
+        if(solved.size===tasks.length) document.getElementById("victory").style.display="block";
+      }else{
+        toast("სცადე თავიდან — ეს პასუხი ამ უჯრას არ ეკუთვნის");
+      }
+    }
+    let toastTimer;
+    function toast(text){
+      const el=document.getElementById("toast"); el.textContent=text; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200);
+    }
+    document.getElementById("reset").onclick=()=>{solved.clear();selected=null;highlighted=null;tray=shuffle(tasks.map((t,i)=>({i,a:t.a})));document.getElementById("victory").style.display="none";render()};
+    render();
+  </script>
+</body>
+</html>
